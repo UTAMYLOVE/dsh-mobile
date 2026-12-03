@@ -48,7 +48,16 @@ object Pal {
     val Skin = Color(0xFFFBE3D4)
     val Mouth = Color(0xFFC4556A)
     val Warn = Color(0xFFB4324F)
+
+    /** Night palette used on Home and CityPage between 19:00 and 05:59 (local time from injected Clock). */
+    val NightPaper = Color(0xFF1F1830)
+    val NightDots = Color(0xFF3A2F52)
+    val NightText = Color(0xFFF6F0FF)
+    val NightShadow = Color(0xFF0E0A18)
 }
+
+/** True during night hours (19:00..05:59 local time). */
+fun isNightHour(hour: Int): Boolean = hour >= 19 || hour < 6
 
 /** The bundled rounded handwriting-like face (LXGW WenKai TC, SIL OFL 1.1); the system font fills any missing glyph. */
 val Kai = FontFamily(
@@ -107,12 +116,13 @@ fun Modifier.sticker(
     shape: Shape = Corner18,
     shadow: Dp = 3.dp,
     outline: Dp = 2.dp,
+    shadowColor: Color = Pal.Ink,
 ): Modifier = this
     .padding(end = shadow, bottom = shadow)
     .drawBehind {
         if (shadow > 0.dp) {
             translate(shadow.toPx(), shadow.toPx()) {
-                drawPath(Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawBehind)) }, Pal.Ink)
+                drawPath(Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawBehind)) }, shadowColor)
             }
         }
     }
@@ -165,11 +175,11 @@ fun ScoreDot(n: Int, picked: Boolean, onClick: (() -> Unit)?, modifier: Modifier
     ) { KText(n.toString(), size = 16.sp, bold = picked) }
 }
 
-/** Faint dots on the cream paper. */
-fun Modifier.paper(): Modifier = this.background(Pal.Paper).drawBehind {
+/** Faint dots on the cream paper (or night paper when [night] is true). */
+fun Modifier.paper(night: Boolean = false): Modifier = this.background(if (night) Pal.NightPaper else Pal.Paper).drawBehind {
     val step = 18.dp.toPx()
     val r = 1.2.dp.toPx()
-    val dot = Pal.Ink.copy(alpha = 0.08f)
+    val dot = if (night) Pal.NightDots else Pal.Ink.copy(alpha = 0.08f)
     var y = step / 2
     while (y < size.height) {
         var x = step / 2

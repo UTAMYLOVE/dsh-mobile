@@ -1,6 +1,6 @@
 package app.dshmobile.ui.theme
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
@@ -14,20 +14,32 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.dshmobile.R
 
 /**
- * 小葵, drawn (never a photograph): a pink round background, long dark-plum hair falling past the shoulders, a soft face with
- * a fringe, blush, a calm closed-eye smile. Drawn on a 100 x 100 canvas and scaled, so it is a vector at any size.
+ * 小葵's avatar: her portrait clipped to a circle inside the 小卡手帳 sticker frame (outline + hard offset shadow).
+ * [drawXiaokui] below remains available for pure-vector uses.
  */
 @Composable
-fun XiaokuiAvatar(size: Dp = 72.dp, modifier: Modifier = Modifier, outlined: Boolean = true) {
+fun XiaokuiAvatar(
+    size: Dp = 72.dp,
+    modifier: Modifier = Modifier,
+    outlined: Boolean = true,
+    shadowColor: Color = Pal.Ink,
+) {
     val shape = CircleShape
     val base = modifier.size(size)
-    Canvas(modifier = if (outlined) base.sticker(Pal.Pink, shape, shadow = 3.dp).clip(shape) else base.clip(shape)) {
-        drawXiaokui()
-    }
+    val frame = if (outlined) base.sticker(Pal.Pink, shape, shadow = 3.dp, shadowColor = shadowColor).clip(shape) else base.clip(shape)
+    Image(
+        painter = painterResource(R.drawable.xiaokui_portrait),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = frame,
+    )
 }
 
 /** The drawing itself, usable on any canvas (the launcher icon is a separate vector drawable). */
