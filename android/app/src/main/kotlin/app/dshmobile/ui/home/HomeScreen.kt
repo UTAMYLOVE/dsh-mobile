@@ -218,8 +218,11 @@ fun HomeScreen(
                 else -> vm.onTap(item.tap, nav)
             }
         }
+        // A short screen keeps its height for the conversation: the window is only drawn when it fits (the city page stays
+        // one tap away through 小葵's card or the sticker row).
+        val roomForCity = LocalConfiguration.current.screenHeightDp >= 700
         if (t != null && stickersOpen) {
-            CityWindow(
+            if (roomForCity) CityWindow(
                 hour = hour,
                 prosperity = t.city?.prosperity ?: app.agency.core.city.City.INITIAL_PROSPERITY,
                 night = night,
@@ -325,7 +328,7 @@ private fun Header(today: Today?, stickersOpen: Boolean, night: Boolean, onToggl
 private fun CityWindow(hour: Int, prosperity: Int, night: Boolean, onOpen: () -> Unit) {
     val (art, timeLabel) = cityScene(hour)
     val shadow = if (night) Pal.NightShadow else Pal.Ink
-    val winHeight = if (LocalConfiguration.current.screenHeightDp < 720) 140.dp else 200.dp
+    val winHeight = if (LocalConfiguration.current.screenHeightDp < 820) 150.dp else 200.dp
     Box(
         Modifier.fillMaxWidth()
             .padding(bottom = 10.dp)
