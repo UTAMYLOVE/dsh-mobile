@@ -371,7 +371,7 @@ class UiGraph(
     val photos: PhotoUi? = null,
     val meals: MealUi? = null,
     val practice: PracticeUi? = null,
-    val clock: app.agency.core.base.Clock = app.agency.core.base.SystemClock,
+    val clock: app.agency.core.base.Clock = app.agency.core.base.SystemClock(),
     val city: CityUi? = null,
 )
 
