@@ -4,6 +4,8 @@ import app.agency.core.agent.tools.IncomeFacts
 import app.agency.core.agent.tools.Memos
 import app.agency.core.base.Clock
 import app.agency.core.base.Days
+import app.agency.core.city.City
+import app.agency.core.city.FestivalKind
 import app.agency.core.day.ViolationCode
 import app.agency.core.lessons.LessonBook
 import app.agency.core.lessons.LessonDay
@@ -168,6 +170,15 @@ class Context(
         }
         val openMemos = Memos.open(store, m.day).size
         if (openMemos > 0) line("還沒完成的備忘共 $openMemos 則（memo_list 可以看）")
+        val city = City.state(store, r, m.day, m.stage)
+        val cityExtra = buildList {
+            city.nextPlotAt?.let { add("下一塊地要存到 $it 元") }
+            city.festival?.let { add(if (it.kind == FestivalKind.LEVEL_UP) "今天是升等慶典" else "今天是過關慶典") }
+        }
+        line(
+            "霧城：繁榮度 ${city.prosperity}%，金幣 ${city.coins} 枚，土地 ${city.plots} 塊" +
+                if (cityExtra.isEmpty()) "" else "（${cityExtra.joinToString("、")}）",
+        )
         if (Feature.LESSONS.openAt(stage)) lessonLines().forEach { line(it) }
         if (!searchAvailable) {
             line("搜尋現在不能用（還沒有搜尋用的金鑰）：找影片、找地方都不行。請他到 設定 → 小葵的模型 加上搜尋用的金鑰；" +

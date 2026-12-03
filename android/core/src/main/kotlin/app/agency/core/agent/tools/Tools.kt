@@ -19,6 +19,7 @@ object Tools {
         FindVideosTool(), AddVideoTool(), FindPlacesTool(), LessonWishTool(), LessonsTodayTool(),
         ProposeTool(), GetDayTool(), GetWeekTool(), ReadRulesTool(),
         RealTaskTool(), EvalStatusTool(), SongSummaryTool(), OpenScreenTool(),
+        CityStatusTool(), CityBuyTool(),
         ImportPreviewTool(), UndoImportTool(),
     )
 

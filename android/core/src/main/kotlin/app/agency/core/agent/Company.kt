@@ -15,6 +15,9 @@ import app.agency.core.agent.tools.LessonWords
 import app.agency.core.base.Clock
 import app.agency.core.base.Days
 import app.agency.core.base.J
+import app.agency.core.city.BuyResult
+import app.agency.core.city.City
+import app.agency.core.city.CityState
 import app.agency.core.extras.BodyPhotos
 import app.agency.core.extras.EvalResult
 import app.agency.core.extras.EvalSuggester
@@ -123,6 +126,7 @@ class Company(
             chips = Chips.of(m.plan, m.state, m.now),
             ready = rules.callName.isNotBlank() && providers.keyReady(),
             moodOpen = Feature.MOOD.openAt(m.stage.stage) && RulesCheck.ready(rules, Feature.MOOD),
+            city = City.state(store, rules, m.day, m.stage),
         )
     }
 
@@ -666,6 +670,16 @@ class Company(
         val r = evals().submitMonthly(input, st)
         // The evaluation itself writes the body record (weight, waist, photo) once.
         if (r is EvalResult.Ok) note("✓ 月評交了", listOf(r.card))
+        return r
+    }
+
+    override fun cityState(): CityState = City.state(store, rules(), Days.today(clock))
+
+    override fun buyDecor(itemId: String): BuyResult {
+        val r = City.buy(store, clock, rules(), itemId)
+        if (r is BuyResult.Ok) {
+            note("✓ 霧城買了「${r.item.name}」（花 ${r.item.price} 枚金幣，剩 ${r.state.coins} 枚）")
+        }
         return r
     }
 

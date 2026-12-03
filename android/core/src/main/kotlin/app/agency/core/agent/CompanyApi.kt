@@ -23,6 +23,8 @@ data class Today(
      * does not say): the screen then falls back to reading the stage from [stageLabel].
      */
     val moodOpen: Boolean? = null,
+    /** Current 霧城 state for the home city window, or null when a fake does not supply it. */
+    val city: app.agency.core.city.CityState? = null,
 )
 
 /** Something attached to what he says. Photos are already cleaned (downscaled, metadata stripped) by the app. */
@@ -268,4 +270,12 @@ interface CompanyAdmin {
     suspend fun submitWeeklyEval(songEntryId: Long, danceRecordingId: String, selfReport: String = ""): app.agency.core.extras.EvalResult
 
     suspend fun submitMonthlyEval(input: app.agency.core.extras.MonthlyInput): app.agency.core.extras.EvalResult
+
+    /** Current 霧城 state for the city page. */
+    fun cityState(): app.agency.core.city.CityState =
+        app.agency.core.city.CityState(50, 0, 1, null, emptyList(), null)
+
+    /** Buys a decor item in 霧城 and leaves a NOTE line on success. */
+    fun buyDecor(itemId: String): app.agency.core.city.BuyResult =
+        app.agency.core.city.BuyResult.Refused("現在不能購買。")
 }

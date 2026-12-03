@@ -40,7 +40,7 @@ enum class ItemStatus {
 }
 
 /** Screens a plan item or a card can open. */
-enum class Screen { LESSONS, QUIZ, TIMER, CAMERA, CHECK_IN, CHECK_OUT, BODY, EVAL, SINGING, MEMO, MONEY }
+enum class Screen { LESSONS, QUIZ, TIMER, CAMERA, CHECK_IN, CHECK_OUT, BODY, EVAL, SINGING, MEMO, MONEY, CITY }
 
 /** What tapping a plan item (or the 「下一件事」 button) does. */
 sealed interface Tap {

@@ -415,7 +415,7 @@ internal object IncomeFacts {
 internal class OpenScreenTool : BaseTool(
     "open_screen",
     "在對話裡放一個按鈕，讓他打開某個畫面：lessons 理論課清單、quiz 測驗（arg 放課的編號）、camera 拍照（arg 放 first／dinner／night）、" +
-        "check_in 簽到、check_out 簽退、body 量體重、memo 備忘、money 記帳、singing 唱歌、eval 評鑑。只回傳按鈕。",
+        "check_in 簽到、check_out 簽退、body 量體重、memo 備忘、money 記帳、singing 唱歌、eval 評鑑、city 霧城。只回傳按鈕。",
     S.obj(
         "screen" to S.enum("哪個畫面", app.agency.core.plan.Screen.values().map { it.name.lowercase() }),
         "arg" to S.str("補充參數，沒有就空字串"),
@@ -445,6 +445,7 @@ internal object Screens {
         app.agency.core.plan.Screen.SINGING -> Feature.SINGING
         app.agency.core.plan.Screen.MEMO -> Feature.MEMO
         app.agency.core.plan.Screen.MONEY -> Feature.MONEY
+        app.agency.core.plan.Screen.CITY -> Feature.CITY
         app.agency.core.plan.Screen.TIMER -> null
     }
 
@@ -460,6 +461,7 @@ internal object Screens {
         app.agency.core.plan.Screen.SINGING -> "打開唱歌"
         app.agency.core.plan.Screen.MEMO -> "打開備忘"
         app.agency.core.plan.Screen.MONEY -> "打開記帳"
+        app.agency.core.plan.Screen.CITY -> "打開霧城"
     }
 }
 
