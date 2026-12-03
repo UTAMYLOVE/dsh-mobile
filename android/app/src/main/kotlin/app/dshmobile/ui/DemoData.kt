@@ -143,6 +143,14 @@ class DemoCompany(
             plan = plan,
             chips = listOf("吃完了", "喝完一壺", "我出門了"),
             ready = ready,
+            city = app.agency.core.city.CityState(
+                prosperity = 75,
+                coins = 32,
+                plots = 2,
+                nextPlotAt = 10_000,
+                home = listOf(app.agency.core.city.DecorCatalog.items[0], app.agency.core.city.DecorCatalog.items[8]),
+                festival = null,
+            ),
         )
     }
 
@@ -493,10 +501,51 @@ class MemoryPanelPrefs : PanelPrefs {
     }
 }
 
+/** Fixed local-time clock for deterministic demos and screenshots (default 12:00 daytime). */
+fun fixedDemoClock(hour: Int = 12): app.agency.core.base.Clock = object : app.agency.core.base.Clock {
+    override val zone: java.time.ZoneId = java.time.ZoneId.of("Asia/Taipei")
+    override fun now(): Instant = LocalDate.of(2026, 11, 28).atTime(LocalTime.of(hour, 0)).atZone(zone).toInstant()
+}
+
+/** In-memory 霧城 door for previews, tests, and screenshots. */
+class DemoCity(
+    prosperity: Int = 75,
+    coins: Int = 32,
+    plots: Int = 2,
+    nextPlotAt: Int? = 10_000,
+    owned: List<app.agency.core.city.DecorItem> = listOf(
+        app.agency.core.city.DecorCatalog.items[0],
+        app.agency.core.city.DecorCatalog.items[8],
+    ),
+    festival: app.agency.core.city.Festival? = null,
+) : CityUi {
+    private var current = app.agency.core.city.CityState(prosperity, coins, plots, nextPlotAt, owned, festival)
+
+    override fun state(): app.agency.core.city.CityState = current
+
+    override fun buy(itemId: String): app.agency.core.city.BuyResult {
+        val item = app.agency.core.city.DecorCatalog.find(itemId)
+            ?: return app.agency.core.city.BuyResult.Refused("商店裡沒有這個項目。")
+        if (current.home.any { it.id == item.id }) {
+            return app.agency.core.city.BuyResult.Refused("已經買過「${item.name}」了。")
+        }
+        if (current.coins < item.price) {
+            return app.agency.core.city.BuyResult.Refused("金幣不夠，需要 ${item.price} 枚，目前只有 ${current.coins} 枚。")
+        }
+        current = current.copy(coins = current.coins - item.price, home = current.home + item)
+        return app.agency.core.city.BuyResult.Ok(item, current)
+    }
+}
+
 /** The whole demo bundle. */
-fun demoGraph(company: DemoCompany = DemoCompany(), panels: PanelPrefs? = null) = UiGraph(
+fun demoGraph(
+    company: DemoCompany = DemoCompany(),
+    panels: PanelPrefs? = null,
+    clock: app.agency.core.base.Clock = fixedDemoClock(12),
+    city: CityUi = DemoCity(),
+) = UiGraph(
     company = company, media = DemoMedia(), lessons = DemoLessons(), timer = DemoTimer(), memo = DemoMemo(),
     body = DemoBody(), money = DemoMoney(), trainee = DemoTrainee(), singing = DemoSinging(), eval = DemoEval(),
     onboarding = DemoOnboarding(), settings = DemoSettings(), backup = DemoBackup(), oldData = DemoOldData(), panels = panels,
-    photos = DemoPhotos(), meals = DemoMeals(), practice = DemoPractice(),
+    photos = DemoPhotos(), meals = DemoMeals(), practice = DemoPractice(), clock = clock, city = city,
 )

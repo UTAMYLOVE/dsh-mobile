@@ -38,17 +38,31 @@ import app.dshmobile.R
 
 /** A full-screen page on the paper: a back button, a title, then [content] in a scrolling column. */
 @Composable
-fun PageFrame(title: String, onBack: () -> Unit, modifier: Modifier = Modifier, scroll: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+fun PageFrame(
+    title: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    scroll: Boolean = true,
+    night: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     BackHandler(onBack = onBack)
-    Column(modifier.fillMaxSize().paper().safeDrawingPadding().padding(horizontal = 20.dp)) {
+    val shadow = if (night) Pal.NightShadow else Pal.Ink
+    Column(modifier.fillMaxSize().paper(night).safeDrawingPadding().padding(horizontal = 20.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             val cd = stringResource(R.string.cd_back)
             Box(
-                Modifier.size(40.dp).sticker(Pal.White, CircleShape, shadow = 2.dp).tap(onBack).semantics { contentDescription = cd }.testTag("back"),
+                Modifier.size(40.dp).sticker(Pal.White, CircleShape, shadow = 2.dp, shadowColor = shadow).tap(onBack).semantics { contentDescription = cd }.testTag("back"),
                 contentAlignment = Alignment.Center,
             ) { GlyphIcon(Glyph.ChevronLeft, size = 22.dp) }
             Spacer(Modifier.width(12.dp))
-            KText(title, size = Type.Title, bold = true, modifier = Modifier.testTag("page_title"))
+            KText(
+                title,
+                size = Type.Title,
+                bold = true,
+                color = if (night) Pal.NightText else Pal.Ink,
+                modifier = Modifier.testTag("page_title"),
+            )
         }
         val body = if (scroll) Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()) else Modifier.weight(1f).fillMaxWidth()
         Column(body, verticalArrangement = Arrangement.spacedBy(12.dp)) {

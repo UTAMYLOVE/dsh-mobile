@@ -8,7 +8,10 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import app.agency.core.city.Festival
+import app.agency.core.city.FestivalKind
 import app.dshmobile.ui.onboarding.OnboardingFlow
+import app.dshmobile.ui.pages.CityPage
 import app.dshmobile.ui.pages.LessonsPage
 import app.dshmobile.ui.pages.QuizPage
 import app.dshmobile.ui.pages.TimerPage
@@ -127,5 +130,30 @@ class ScreenshotTest {
         rule.show { SettingsRoot(DemoSettings(), DemoBackup(), DemoOldData(), {}, startAt = SettingsPage.RULES) }
         rule.until { rule.count("rule_wake") > 0 }
         shot("settings-rules")
+    }
+
+    @Test fun homeCityDay() {
+        rule.show { UiRoot(demoGraph(DemoCompany(), MemoryPanelPrefs(), clock = fixedDemoClock(12))) }
+        rule.until { rule.count("cityWindow") > 0 }
+        shot("home-city-day")
+    }
+
+    @Test fun homeCityNight() {
+        rule.show { UiRoot(demoGraph(DemoCompany(), MemoryPanelPrefs(), clock = fixedDemoClock(22))) }
+        rule.until { rule.count("cityWindow") > 0 }
+        shot("home-city-night")
+    }
+
+    @Test fun cityPage() {
+        val city = DemoCity(festival = Festival(FestivalKind.WEEK_PASS))
+        rule.show { CityPage(city, fixedDemoClock(12), {}) }
+        rule.until { rule.count("city_stats") > 0 }
+        shot("city-page")
+    }
+
+    @Test fun cityPageNight() {
+        rule.show { CityPage(DemoCity(), fixedDemoClock(22), {}) }
+        rule.until { rule.count("city_stats") > 0 }
+        shot("city-page-night")
     }
 }

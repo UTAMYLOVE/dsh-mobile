@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -47,13 +49,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -71,7 +76,9 @@ import app.dshmobile.ui.UiGraph
 import app.dshmobile.ui.cards.CardActions
 import app.dshmobile.ui.cards.CardView
 import app.dshmobile.ui.cards.ScoreRow
+import app.dshmobile.ui.pages.cityScene
 import app.dshmobile.ui.theme.ChipPill
+import app.dshmobile.ui.theme.Corner22
 import app.dshmobile.ui.theme.Glyph
 import app.dshmobile.ui.theme.GlyphIcon
 import app.dshmobile.ui.theme.KText
@@ -79,6 +86,7 @@ import app.dshmobile.ui.theme.Pal
 import app.dshmobile.ui.theme.PillShape
 import app.dshmobile.ui.theme.Type
 import app.dshmobile.ui.theme.XiaokuiAvatar
+import app.dshmobile.ui.theme.isNightHour
 import app.dshmobile.ui.theme.paper
 import app.dshmobile.ui.theme.sticker
 import app.dshmobile.ui.theme.tap
@@ -196,8 +204,12 @@ fun HomeScreen(
         )
     }
 
-    Column(Modifier.fillMaxSize().paper().safeDrawingPadding().padding(horizontal = 20.dp)) {
-        Header(today, stickersOpen, vm::toggleStickers, onTrainee, onSettings)
+    val hour = remember(graph.clock, today) { graph.clock.now().atZone(graph.clock.zone).hour }
+    val night = isNightHour(hour)
+    val inkOnPaper = if (night) Pal.NightText else Pal.Ink
+
+    Column(Modifier.fillMaxSize().paper(night).safeDrawingPadding().padding(horizontal = 20.dp)) {
+        Header(today, stickersOpen, night, vm::toggleStickers, onTrainee, onSettings)
         val t = today
         fun tapItem(item: PlanItem) {
             when {
@@ -207,7 +219,13 @@ fun HomeScreen(
             }
         }
         if (t != null && stickersOpen) {
-            StickerRow(t, handbookOpen, vm::toggleHandbook)
+            CityWindow(
+                hour = hour,
+                prosperity = t.city?.prosperity ?: app.agency.core.city.City.INITIAL_PROSPERITY,
+                night = night,
+                onOpen = { onOpen(Screen.CITY, "") },
+            )
+            StickerRow(t, handbookOpen, night, vm::toggleHandbook)
             if (handbookOpen) {
                 Handbook(
                     t, ::tapItem, searchOn, graph.meals != null,
@@ -228,18 +246,18 @@ fun HomeScreen(
             }
         }
         Conversation(
-            messages = messages, local = local, thinking = thinking, actions = actions, graph = graph, vm = vm,
+            messages = messages, local = local, thinking = thinking, actions = actions, graph = graph, vm = vm, night = night,
             modifier = Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp),
         )
         notice?.let { n ->
             Box(Modifier.fillMaxWidth().tap(vm::clearNotice).testTag("notice").padding(top = 4.dp), contentAlignment = Alignment.Center) {
-                KText(n, size = 13.sp, alpha = 0.7f)
+                KText(n, size = 13.sp, color = inkOnPaper, alpha = 0.75f)
             }
         }
         if (t != null) {
-            t.plan.next?.let { next -> NextPill(next, Modifier.padding(top = 8.dp, bottom = 10.dp)) { tapItem(next) } }
+            t.plan.next?.let { next -> NextPill(next, night, Modifier.padding(top = 8.dp, bottom = 10.dp)) { tapItem(next) } }
             if (t.chips.isNotEmpty()) {
-                ChipsRow(t.chips, chipsOpen, vm::toggleChips, { vm.send(it) })
+                ChipsRow(t.chips, chipsOpen, night, vm::toggleChips, { vm.send(it) })
             }
         }
         InputBar(input, attachments, micOk, listening, inputActions, Modifier.padding(bottom = 10.dp))
@@ -272,40 +290,82 @@ internal fun openLink(context: Context, url: String) {
 }
 
 @Composable
-private fun Header(today: Today?, stickersOpen: Boolean, onToggle: () -> Unit, onTrainee: () -> Unit, onSettings: () -> Unit) {
+private fun Header(today: Today?, stickersOpen: Boolean, night: Boolean, onToggle: () -> Unit, onTrainee: () -> Unit, onSettings: () -> Unit) {
+    val inkOnPaper = if (night) Pal.NightText else Pal.Ink
+    val shadow = if (night) Pal.NightShadow else Pal.Ink
     Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         val cdTrainee = stringResource(R.string.cd_trainee)
-        Box(Modifier.tap(onTrainee).semantics { contentDescription = cdTrainee }.testTag("avatar")) { XiaokuiAvatar(72.dp) }
+        Box(Modifier.tap(onTrainee).semantics { contentDescription = cdTrainee }.testTag("avatar")) {
+            XiaokuiAvatar(72.dp, shadowColor = shadow)
+        }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                KText(stringResource(R.string.home_name), size = Type.Title, bold = true)
-                KText("✦", size = 15.sp)
+                KText(stringResource(R.string.home_name), size = Type.Title, bold = true, color = inkOnPaper)
+                KText("✦", size = 15.sp, color = inkOnPaper)
             }
             Row(
                 Modifier.tap(onToggle).testTag("toggle_stickers").padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                KText(today?.stageLabel ?: "", size = 13.sp, alpha = 0.65f)
-                GlyphIcon(if (stickersOpen) Glyph.ChevronUp else Glyph.ChevronDown, size = 16.dp, color = Pal.Ink.copy(alpha = 0.65f))
+                KText(today?.stageLabel ?: "", size = 13.sp, color = inkOnPaper, alpha = 0.7f)
+                GlyphIcon(if (stickersOpen) Glyph.ChevronUp else Glyph.ChevronDown, size = 16.dp, color = inkOnPaper.copy(alpha = 0.7f))
             }
         }
         val cdSettings = stringResource(R.string.cd_settings)
         Box(
-            Modifier.size(40.dp).sticker(Pal.White, CircleShape, shadow = 2.dp).tap(onSettings).semantics { contentDescription = cdSettings }.testTag("settings"),
+            Modifier.size(40.dp).sticker(Pal.White, CircleShape, shadow = 2.dp, shadowColor = shadow).tap(onSettings).semantics { contentDescription = cdSettings }.testTag("settings"),
             contentAlignment = Alignment.Center,
         ) { GlyphIcon(Glyph.Gear, size = 22.dp) }
     }
 }
 
 @Composable
-private fun StickerRow(today: Today, handbookOpen: Boolean, onToggleHandbook: () -> Unit) {
+private fun CityWindow(hour: Int, prosperity: Int, night: Boolean, onOpen: () -> Unit) {
+    val (art, timeLabel) = cityScene(hour)
+    val shadow = if (night) Pal.NightShadow else Pal.Ink
+    val winHeight = if (LocalConfiguration.current.screenHeightDp < 720) 140.dp else 200.dp
+    Box(
+        Modifier.fillMaxWidth()
+            .padding(bottom = 10.dp)
+            .height(winHeight)
+            .sticker(Pal.White, Corner22, shadow = 4.dp, outline = 3.dp, shadowColor = shadow)
+            .clip(Corner22)
+            .tap(onOpen)
+            .testTag("cityWindow"),
+    ) {
+        Image(
+            painter = painterResource(art),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
+        Box(
+            Modifier.align(Alignment.TopStart).padding(10.dp)
+                .sticker(Pal.Butter, PillShape, shadow = 2.dp, outline = 1.5.dp, shadowColor = shadow)
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+        ) {
+            KText(stringResource(timeLabel), size = 12.5.sp, bold = true)
+        }
+        Box(
+            Modifier.align(Alignment.BottomEnd).padding(10.dp)
+                .sticker(Pal.White, PillShape, shadow = 2.dp, outline = 1.5.dp, shadowColor = shadow)
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+        ) {
+            KText(stringResource(R.string.city_prosperity_tag, prosperity), size = 12.5.sp, bold = true)
+        }
+    }
+}
+
+@Composable
+private fun StickerRow(today: Today, handbookOpen: Boolean, night: Boolean, onToggleHandbook: () -> Unit) {
     val fills = listOf(Pal.Lavender, Pal.Pink, Pal.Mint)
+    val shadow = if (night) Pal.NightShadow else Pal.Ink
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         today.stickers.take(3).forEachIndexed { i, s ->
             // one tag per node: a second testTag on the same node is dropped, so the handbook toggle carries its own
-            val base = Modifier.weight(1f).sticker(fills[i % 3], RoundedCornerShape(12.dp), 2.dp)
+            val base = Modifier.weight(1f).sticker(fills[i % 3], RoundedCornerShape(12.dp), 2.dp, shadowColor = shadow)
             Column(
                 (if (i == 2) base.tap(onToggleHandbook).testTag("toggle_handbook") else base.testTag("sticker_$i")).padding(horizontal = 10.dp, vertical = 6.dp),
             ) {
@@ -435,6 +495,7 @@ private fun Conversation(
     actions: CardActions,
     graph: UiGraph,
     vm: HomeViewModel,
+    night: Boolean,
     modifier: Modifier,
 ) {
     val items = remember(messages, local) { (messages.map { ChatItem.Stored(it) } + local.map { ChatItem.Local(it) }).asReversed() }
@@ -454,7 +515,7 @@ private fun Conversation(
         if (thinking) item(key = "thinking") { Bubble(stringResource(R.string.home_thinking), mine = false, Modifier.testTag("thinking"), alpha = 0.7f) }
         items(items, key = { it.key }) { ci ->
             when (ci) {
-                is ChatItem.Stored -> MessageView(ci.m, actions, graph, { vm.resend(ci.m.id) })
+                is ChatItem.Stored -> MessageView(ci.m, actions, graph, night, { vm.resend(ci.m.id) })
                 is ChatItem.Local -> LocalView(ci.m) { vm.resendLocal(ci.m.id) }
             }
         }
@@ -473,10 +534,10 @@ private fun LocalView(m: LocalMessage, onResend: () -> Unit) {
 }
 
 @Composable
-private fun MessageView(m: Message, actions: CardActions, graph: UiGraph, onResend: () -> Unit) {
+private fun MessageView(m: Message, actions: CardActions, graph: UiGraph, night: Boolean, onResend: () -> Unit) {
     if (m.role == Role.NOTE) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            KText(m.text, size = 13.sp, alpha = 0.6f, modifier = Modifier.testTag("note"))
+            KText(m.text, size = 13.sp, color = if (night) Pal.NightText else Pal.Ink, alpha = 0.65f, modifier = Modifier.testTag("note"))
         }
         return
     }
@@ -512,9 +573,10 @@ private fun Bubble(text: String, mine: Boolean, modifier: Modifier, alpha: Float
 }
 
 @Composable
-private fun NextPill(next: PlanItem, modifier: Modifier, onClick: () -> Unit) {
+private fun NextPill(next: PlanItem, night: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val shadow = if (night) Pal.NightShadow else Pal.Ink
     Row(
-        modifier.fillMaxWidth().testTag("next_pill").sticker(Pal.PinkStrong, PillShape, 4.dp).tap(onClick).padding(horizontal = 20.dp, vertical = 12.dp),
+        modifier.fillMaxWidth().testTag("next_pill").sticker(Pal.PinkStrong, PillShape, 4.dp, shadowColor = shadow).tap(onClick).padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -527,7 +589,8 @@ private fun NextPill(next: PlanItem, modifier: Modifier, onClick: () -> Unit) {
 }
 
 @Composable
-private fun ChipsRow(chips: List<String>, open: Boolean, onToggle: () -> Unit, onSend: (String) -> Unit) {
+private fun ChipsRow(chips: List<String>, open: Boolean, night: Boolean, onToggle: () -> Unit, onSend: (String) -> Unit) {
+    val inkOnPaper = if (night) Pal.NightText else Pal.Ink
     Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val cd = stringResource(R.string.chips_label)
         Row(
@@ -538,7 +601,7 @@ private fun ChipsRow(chips: List<String>, open: Boolean, onToggle: () -> Unit, o
             Box(Modifier.size(26.dp).sticker(Pal.White, CircleShape, shadow = 0.dp, outline = 1.5.dp), contentAlignment = Alignment.Center) {
                 GlyphIcon(if (open) Glyph.ChevronDown else Glyph.ChevronUp, size = 15.dp)
             }
-            if (!open) KText(cd, size = 13.sp, alpha = 0.65f)
+            if (!open) KText(cd, size = 13.sp, color = inkOnPaper, alpha = 0.7f)
         }
         if (open) {
             Row(Modifier.horizontalScroll(rememberScrollState()).testTag("chips"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

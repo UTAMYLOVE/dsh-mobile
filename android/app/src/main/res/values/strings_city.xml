@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 霧城 window and city page. Traditional Chinese, no Latin letters. -->
+<resources>
+    <string name="city_title">霧城</string>
+    <string name="city_time_day">霧城 · 白天</string>
+    <string name="city_time_dusk">霧城 · 傍晚</string>
+    <string name="city_time_night">霧城 · 深夜</string>
+    <string name="city_prosperity_tag">繁榮度 %1$d%%</string>
+    <string name="city_prosperity_label">繁榮度</string>
+    <string name="city_coins_label">金幣</string>
+    <string name="city_coins_value">%1$d 枚</string>
+    <string name="city_plots">土地 %1$d 塊</string>
+    <string name="city_next_plot">再存到 %1$d 元解鎖下一塊地</string>
+    <string name="city_plot_unset">還沒設定每塊地的存款金額，可到設定中的公司規章填寫</string>
+    <string name="city_home_title">我的家</string>
+    <string name="city_home_empty">還沒放任何佈置，去下面商店挑一件吧</string>
+    <string name="city_shop_title">商店</string>
+    <string name="city_owned">已擁有</string>
+    <string name="city_festival_banner">今天霧城辦慶典</string>
+    <string name="city_festival_level">練習生升等了，小葵姐來陪你一起慶祝</string>
+    <string name="city_festival_week">這一輪順利過關，霧城今天張燈結綵</string>
+    <string name="city_buy_title">買下這件佈置？</string>
+    <string name="city_buy_body">「%1$s」（%2$s）需要 %3$d 枚金幣，目前有 %4$d 枚。</string>
+    <string name="city_buy_confirm">買下來</string>
+    <string name="city_buy_cancel">先不要</string>
+    <string name="city_bought_notice">已放進你的家：%1$s</string>
+</resources>

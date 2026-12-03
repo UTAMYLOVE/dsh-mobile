@@ -13,6 +13,7 @@ import app.dshmobile.ui.UiGraph
 import app.dshmobile.wire.ui.ActivityMediaUi
 import app.dshmobile.wire.ui.BackupAdapter
 import app.dshmobile.wire.ui.BodyAdapter
+import app.dshmobile.wire.ui.CityAdapter
 import app.dshmobile.wire.ui.EvalAdapter
 import app.dshmobile.wire.ui.LessonsAdapter
 import app.dshmobile.wire.ui.MemoAdapter
@@ -155,6 +156,8 @@ class Wire(private val app: DshMobileApp, private val graph: AppGraph) {
             photos = PhotoAdapter(company),
             meals = MealAdapter(company),
             practice = PracticeAdapter(company),
+            clock = liveClock,
+            city = CityAdapter(company),
         )
     }
 

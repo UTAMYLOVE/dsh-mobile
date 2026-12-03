@@ -110,4 +110,6 @@ class WiredCompany(
     override suspend fun submitWeeklyEval(songEntryId: Long, danceRecordingId: String, selfReport: String): EvalResult =
         changed { c().submitWeeklyEval(songEntryId, danceRecordingId, selfReport) }
     override suspend fun submitMonthlyEval(input: MonthlyInput): EvalResult = changed { c().submitMonthlyEval(input) }
+    override fun cityState(): app.agency.core.city.CityState = c().cityState()
+    override fun buyDecor(itemId: String): app.agency.core.city.BuyResult = changed { c().buyDecor(itemId) }
 }

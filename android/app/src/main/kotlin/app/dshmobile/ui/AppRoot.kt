@@ -22,6 +22,7 @@ import app.dshmobile.ui.home.HomeViewModel
 import app.dshmobile.ui.onboarding.OnboardingFlow
 import app.dshmobile.R
 import app.dshmobile.ui.pages.BodyPhotosPage
+import app.dshmobile.ui.pages.CityPage
 import app.dshmobile.ui.pages.EvalPage
 import app.dshmobile.ui.sheets.MealLogSheet
 import app.dshmobile.ui.sheets.RealTaskSheet
@@ -59,6 +60,7 @@ sealed interface Route {
     data object BodyPhotos : Route
     data class MealLog(val slot: String, val photo: app.agency.core.agent.Attachment.Photo?) : Route
     data object RealTask : Route
+    data object City : Route
 }
 
 /** Panel state kept in plain app preferences (a per-viewer convenience, nothing private). */
@@ -116,6 +118,7 @@ private fun MainContent(graph: UiGraph, startRoutes: List<Route>, context: Conte
             Screen.SINGING -> stack.add(Route.Singing)
             Screen.MEMO -> stack.add(Route.Memo)
             Screen.MONEY -> stack.add(Route.Money)
+            Screen.CITY -> stack.add(Route.City)
             Screen.CAMERA -> {}
         }
     }
@@ -174,6 +177,14 @@ private fun MainContent(graph: UiGraph, startRoutes: List<Route>, context: Conte
                     Route.CheckOut -> CheckOutSheet(graph.company, moodOpen, ::pop, ::pop)
                     is Route.Body -> BodySheet(graph.body, graph.media, ::pop, ::pop, startOnPhoto = top.photo)
                     Route.Money -> MoneySheet(graph.money, ::pop, ::pop)
+                    Route.City -> {
+                        val city = graph.city
+                        if (city != null) {
+                            CityPage(city, graph.clock, ::pop)
+                        } else {
+                            LaunchedEffect(Unit) { pop() }
+                        }
+                    }
                 }
             }
         }

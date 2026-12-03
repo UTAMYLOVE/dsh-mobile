@@ -338,6 +338,12 @@ interface PracticeUi {
     fun realTaskDone(): String? = null
 }
 
+/** 霧城 page door: reads current state and buys decor items through code. */
+interface CityUi {
+    fun state(): app.agency.core.city.CityState
+    fun buy(itemId: String): app.agency.core.city.BuyResult
+}
+
 /** Remembers the folded / unfolded state of the three home panels. */
 interface PanelPrefs {
     /** [name] is "stickers", "handbook" or "chips". */
@@ -365,6 +371,8 @@ class UiGraph(
     val photos: PhotoUi? = null,
     val meals: MealUi? = null,
     val practice: PracticeUi? = null,
+    val clock: app.agency.core.base.Clock = app.agency.core.base.SystemClock,
+    val city: CityUi? = null,
 )
 
 interface UiGraphProvider {
