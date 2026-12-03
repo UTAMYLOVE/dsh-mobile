@@ -114,7 +114,7 @@ class RulesImport(private val llm: LlmClient) {
         private val SECTION_NAMES = mapOf(
             "classDay" to "上課日時間", "freeDay" to "假日時間", "diet" to "飲食", "foods" to "常吃的食物", "water" to "喝水",
             "training" to "訓練", "ride" to "跑單", "body" to "體重", "sleep" to "睡眠", "study" to "學習", "money" to "記帳",
-            "grooming" to "儀容", "classWeekdays" to "上課日",
+            "grooming" to "儀容", "classWeekdays" to "上課日", "city" to "霧城",
         )
 
         // ---- schema (hand-written to mirror the Rules data classes; strict: every property required, no extras) ----
@@ -204,6 +204,9 @@ class RulesImport(private val llm: LlmClient) {
                 "level" to obj(
                     "passPct" to i("過關完成率（沒寫就 90）"), "weeksToB" to i("升 B 的週數（沒寫就 4）"),
                     "weeksToA" to i("升 A 的週數（沒寫就 12）"), "talkAtViolations" to i("違規幾次要談（沒寫就 3）"),
+                ),
+                "city" to obj(
+                    "plotStep" to i("霧城每存多少元解鎖一塊地（沒寫就 0）"),
                 ),
             ),
             "handbook" to s("軟知識手冊，最多 1500 字"),

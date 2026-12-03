@@ -78,6 +78,7 @@ object RulesCheck {
                 both("目標睡覺時間") { it.bedtimeGoal }
             }
             Feature.GROOMING -> need(rules.grooming.isNotEmpty(), "儀容項目")
+            Feature.CITY -> need(rules.city.plotStep > 0, "霧城每塊地存款金額")
             else -> Unit
         }
         return out

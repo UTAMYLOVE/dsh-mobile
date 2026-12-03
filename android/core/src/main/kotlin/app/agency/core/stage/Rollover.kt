@@ -3,6 +3,7 @@ package app.agency.core.stage
 import app.agency.core.agent.Card
 import app.agency.core.base.Clock
 import app.agency.core.base.Days
+import app.agency.core.city.City
 import app.agency.core.day.StageDays
 import app.agency.core.day.Violations
 import app.agency.core.plan.Adjustment
@@ -113,6 +114,7 @@ object Rollover {
 
             val adjustment = Progression.maybeRaise(store, clock, rules, today)
             st = store.readDoc<StageState>(Doc.STAGE) ?: st
+            City.collectTax(store, today, now, st)
             celebrate()
             val body = BodyTrend.check(store, today, rules, now)
             return RolloverResult(
@@ -135,6 +137,7 @@ object Rollover {
             if (store.entries(d, Kind.DAY_CLOSE).isEmpty()) {
                 store.add(d, now, Kind.DAY_CLOSE, DayClose(plan.done, plan.total, violations, perfect, missed))
             }
+            City.collectTax(store, d, now, st)
             st = st.copy(closedThrough = d.toString())
             save()
             closed += d

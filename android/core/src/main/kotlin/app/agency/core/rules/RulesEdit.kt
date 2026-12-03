@@ -152,6 +152,11 @@ object RulesEdit {
                     EditResult.Ok(x.copy(grooming = out))
                 },
             )),
+            RuleGroup("霧城", listOf(
+                int("city.plotStep", "每多一塊地要存多少（元）", r.city.plotStep, 0..10_000_000) { x, v ->
+                    x.copy(city = CityRule(plotStep = v))
+                },
+            )),
         )
     }
 

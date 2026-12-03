@@ -33,6 +33,12 @@ object Kind {
 
     /** A note 小葵 wrote for herself about this day (the daily memory notes). */
     const val NOTE = "note"
+
+    /** Daily tax earned by 霧城 ([CityTax]). Written by rollover only, once per logical day. */
+    const val CITY_TAX = "city_tax"
+
+    /** One decor item bought in 霧城 ([CityBuy]). */
+    const val CITY_BUY = "city_buy"
 }
 
 /** Morning sign-in: how he feels, 1..5. */
@@ -211,3 +217,11 @@ data class RealTask(
     /** The logical day he finished it (ISO): the round is judged by this, not by the week the task belongs to. */
     val doneOn: String? = null,
 )
+
+/** Daily city tax (`Kind.CITY_TAX`): [coins] added, computed from [prosperity] / 10. */
+@Serializable
+data class CityTax(val coins: Int, val prosperity: Int)
+
+/** One decor item bought in 霧城 (`Kind.CITY_BUY`). */
+@Serializable
+data class CityBuy(val itemId: String, val price: Int)

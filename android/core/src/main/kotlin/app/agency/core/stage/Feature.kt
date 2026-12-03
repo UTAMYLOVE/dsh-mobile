@@ -9,6 +9,7 @@ import kotlinx.serialization.Serializable
 enum class Feature(val stage: Int, val label: String) {
     MEMO(0, "備忘錄"),
     MONEY(0, "記帳"),
+    CITY(0, "霧城"),
 
     LESSONS(1, "理論課"),
 

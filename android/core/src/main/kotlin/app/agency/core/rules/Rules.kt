@@ -31,6 +31,7 @@ data class Rules(
     val money: MoneyRule = MoneyRule(),
     val grooming: List<Groom> = emptyList(),
     val level: LevelRule = LevelRule(),
+    val city: CityRule = CityRule(),
 )
 
 /** The clock of one kind of day. */
@@ -151,3 +152,7 @@ data class Groom(val name: String, val everyDays: Int)
 /** How the weekly result turns into the trainee level. Not personal: defaults are the app's own. */
 @Serializable
 data class LevelRule(val passPct: Int = 90, val weeksToB: Int = 4, val weeksToA: Int = 12, val talkAtViolations: Int = 3)
+
+/** 霧城 land-plot unlock step (real savings per extra plot); 0 = not set up yet. */
+@Serializable
+data class CityRule(val plotStep: Int = 0)

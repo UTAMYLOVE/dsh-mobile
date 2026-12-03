@@ -106,6 +106,7 @@ object RulesText {
             if (m.foodPerDayMin > 0 || m.foodPerDayMax > 0) add("每天伙食 ${m.foodPerDayMin}–${m.foodPerDayMax} 元")
         })
         group("儀容", rules.grooming.map { "${it.name} 每 ${it.everyDays} 天" })
+        if (rules.city.plotStep > 0) group("霧城", listOf("每存 ${rules.city.plotStep} 元解鎖一塊地"))
         return out
     }
 
